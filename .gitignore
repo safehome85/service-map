@@ -1,0 +1,8 @@
+.env
+auth.log
+config.json
+overrides.json
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store

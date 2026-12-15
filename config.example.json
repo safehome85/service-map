@@ -1,0 +1,54 @@
+{
+  "blocked_containers": ["caddy"],
+  "allowed_system_units": ["nginx.service", "postgresql.service"],
+  "log_map": {
+    "cron_worker": "/var/log/app/worker.log"
+  },
+  "http_probes": {
+    "web_app": "https://example.com/",
+    "service_map": "http://127.0.0.1:8092/api/health"
+  },
+  "nodes": [
+    {
+      "id": "edge_cdn",
+      "name": "CDN & Edge WAF",
+      "subtitle": "TLS termination & routing",
+      "category": "ingress",
+      "kind": "external",
+      "domains": ["example.com"],
+      "ports": ["443"],
+      "x": 60,
+      "y": 140,
+      "probe": {"type": "always_up"}
+    },
+    {
+      "id": "caddy_proxy",
+      "name": "Caddy Reverse Proxy",
+      "subtitle": "HTTP/HTTPS router",
+      "category": "ingress",
+      "kind": "docker",
+      "container": "caddy",
+      "ports": ["80", "443"],
+      "x": 360,
+      "y": 140,
+      "probe": {"type": "docker", "container": "caddy"}
+    },
+    {
+      "id": "web_app",
+      "name": "Example Web App",
+      "subtitle": "FastAPI / SSR",
+      "category": "webapp",
+      "kind": "docker",
+      "container": "web_app",
+      "domains": ["https://example.com"],
+      "ports": ["127.0.0.1:8000"],
+      "x": 700,
+      "y": 140,
+      "probe": {"type": "docker", "container": "web_app"}
+    }
+  ],
+  "edges": [
+    {"from": "edge_cdn", "to": "caddy_proxy", "type": "proxy", "label": "HTTPS"},
+    {"from": "caddy_proxy", "to": "web_app", "type": "proxy", "label": ":8000"}
+  ]
+}

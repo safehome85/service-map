@@ -6,3 +6,12 @@ __pycache__/
 *.pyc
 *.pyo
 .DS_Store
+
+# Environment variants and private keys
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_ed25519*
+id_rsa*
